@@ -9,6 +9,10 @@ import mistune
 from pygments import highlight
 from pygments.lexers import PythonLexer, BashLexer, get_lexer_by_name
 from pygments.formatters import HtmlFormatter
+from pygments.style import Style
+from pygments.token import (
+    Comment, Error, Generic, Keyword, Name, Number, Operator, Punctuation, String,
+)
 from pygments.util import ClassNotFound
 
 ROOT = pathlib.Path(__file__).parent
@@ -329,8 +333,45 @@ sources on <a href="https://www.kaggle.com/{KAGGLE_USER}/code">Kaggle</a></foote
     (ROOT / "index.html").write_text(out)
     print("index ->", ROOT / "index.html")
 
+class OldWebNavyStyle(Style):
+    """Restrained syntax theme matching the blog's navy, steel, ochre and slate palette."""
+    background_color = "#f1f4f7"
+    default_style = "#243447"
+    styles = {
+        Comment:             "italic #5b6d82",
+        Comment.Preproc:     "noitalic #745020",
+        Keyword:             "bold #193653",
+        Keyword.Type:        "#234f78",
+        Operator:            "#465a70",
+        Operator.Word:       "bold #193653",
+        Punctuation:         "#465a70",
+        Name.Builtin:        "#234f78",
+        Name.Builtin.Pseudo: "italic #526276",
+        Name.Class:          "bold #234f78",
+        Name.Function:       "bold #234f78",
+        Name.Function.Magic: "bold #234f78",
+        Name.Namespace:      "#193653",
+        Name.Decorator:      "#8f3428",
+        Name.Exception:      "bold #8f3428",
+        Name.Tag:            "bold #193653",
+        Name.Attribute:      "#745020",
+        String:              "#745020",
+        String.Doc:          "italic #745020",
+        String.Escape:       "bold #8f3428",
+        String.Interpol:     "bold #8f3428",
+        Number:              "#8f3428",
+        Generic.Heading:     "bold #193653",
+        Generic.Subheading:  "bold #234f78",
+        Generic.Prompt:      "bold #526276",
+        Generic.Emph:        "italic",
+        Generic.Strong:      "bold",
+        Error:               "border:#8f3428",
+    }
+
 def write_assets():
-    (ASSETS / "pygments.css").write_text(HtmlFormatter(style="bw").get_style_defs(".highlight"))
+    (ASSETS / "pygments.css").write_text(
+        HtmlFormatter(style=OldWebNavyStyle).get_style_defs(".highlight")
+    )
     print("assets-> pygments.css")
 
 if __name__ == "__main__":
