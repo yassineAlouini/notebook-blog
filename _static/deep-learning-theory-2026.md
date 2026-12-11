@@ -86,7 +86,7 @@ each layer adds an $O(1/n)$ non-Gaussian kick:
 
 $$
 V^{(\ell+1)} = \chi_\parallel^2\, V^{(\ell)} + \frac{1}{n_\ell}\,\mathrm{Var}\!\bigl[\phi(z)\phi(z)\bigr] + \mathcal{O}\!\left(\frac{1}{n^2}\right)
-\;\xRightarrow{\chi_\parallel = 1}\;
+\;\overset{\chi_\parallel = 1}{\Longrightarrow}\;
 \frac{V^{(L)}}{\bigl(K^{(L)}\bigr)^2} \propto \frac{L}{n}.
 $$
 
