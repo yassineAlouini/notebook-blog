@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Learning Theory After Roberts, Yaida &amp; Hanin</title>
+<meta name="description" content="Eight advances in feature learning, scaling, compositional depth, optimization and singular geometry — with equations, reproducible PyTorch experiments and a reading guide through the 2026 frontier.">
+<link rel="stylesheet" href="../assets/style.css?v=shared-navigation-2">
+<link rel="stylesheet" href="../assets/pygments.css">
+<link rel="stylesheet" href="/assets/site-navigation.css?v=1">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head><body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <a class="site-home" href="/" aria-label="Home — Yassine Alouini">Yassine Alouini</a>
+  <nav aria-label="Main navigation"><a href="/">Home</a><a href="/blog/" aria-current="location">Blog</a><a href="/sketches/">Sketchbook</a><a href="https://github.com/yassineAlouini">GitHub</a></nav>
+</header>
+
+<a class="back" href="/">← Home</a>
+<main id="main-content" tabindex="-1">
+<article>
+  <header class="post-head">
+    <div class="tags"><span class="tag tag--wip">WIP</span><span class="tag">Deep Learning Theory</span><span class="tag">Feature Learning</span><span class="tag">Research</span></div>
+    <div class="post-title-row"><h1>Deep Learning Theory After Roberts, Yaida &amp; Hanin</h1><time datetime="2026-12-11">Updated 11 December 2026</time></div>
+    <p class="subtitle">Eight advances in feature learning, scaling, compositional depth, optimization and singular geometry — with equations, reproducible PyTorch experiments and a reading guide through the 2026 frontier.</p>
+    <p class="source-link"><a href="https://arxiv.org/abs/2106.10165" target="_blank" rel="noopener">Read The Principles of Deep Learning Theory</a></p>
+  </header>
+  
+  <div class="nb"><div class="md"><p class="eyebrow">Research notes · updated 11 December 2026</p>
+
+<p>What happened to deep learning theory after <em>The Principles of Deep Learning
+Theory</em>? The most interesting development is our growing ability to describe
+how a network's representations change during training, and to connect those
+changes to measurable outcomes: training speed, scaling with compute, and the
+usefulness of depth.</p>
+<p>Roberts, Yaida and Hanin's book offers a particular starting point. Treat a neural
+network as a system with many interacting degrees of freedom, identify a
+tractable Gaussian limit, then calculate the finite-width corrections that make
+the system interesting. That statistical-physics perspective remains productive,
+and it connects directly to random matrix theory and free probability. At the
+same time, frontier models operate in regimes where internal features move by
+<span class="math">\(O(1)\)</span>—far beyond small perturbations around initialization. This article traces
+eight developments bridging the book's perturbative framework to the 2026
+research frontier, paired with small reproducible PyTorch experiments.</p>
+<p>The dates below distinguish publication venues from the first appearance of
+preprints. A 2026 publication may develop work first circulated earlier. Each
+result also comes with a scope: which architecture, training procedure or limit
+makes its conclusions possible. The companion plots come from controlled toy
+experiments run in PyTorch to illustrate the mechanisms rather than to benchmark
+production language models.</p>
+<nav aria-label="Article contents">
+<ol>
+<li><a href="#starting-point">The book's starting point: Gaussian perturbations, <em>L/n</em> and random matrices</a></li>
+<li><a href="#feature-dynamics">Following feature learning through time</a></li>
+<li><a href="#depth-data-width">Depth, data and width together</a></li>
+<li><a href="#parameterization">Scaling rules and modular norms that guide training</a></li>
+<li><a href="#scaling-laws">Explaining scaling-law exponents</a></li>
+<li><a href="#optimization">Optimization at the edge of stability</a></li>
+<li><a href="#in-context">When depth helps in-context learning and serial computation</a></li>
+<li><a href="#compositional">Compositional hierarchies and why depth beats fixed kernels</a></li>
+<li><a href="#singular-geometry">Singular learning theory, developmental stages and geometry</a></li>
+<li><a href="#reading">Reproducing the experiments &amp; what to read next</a></li>
+</ol>
+</nav>
+
+<h2 id="starting-point">The book's starting point: Gaussian perturbations, <em>L/n</em> and random matrices</h2>
+
+<p>In the book's setting, infinitely wide networks supply a Gaussian starting
+description. Finite-width corrections introduce interactions, while depth
+amplifies their accumulated effect. The depth-to-width ratio controls departures
+from the Gaussian description, yielding a perturbative theory of representation
+learning, signal propagation and architectural inductive bias.
+<a href="https://arxiv.org/abs/2106.10165">The Principles of Deep Learning Theory, Cambridge University Press, 2022</a>.</p>
+<p>One distinction matters for everything that follows. A <strong>Gaussian process</strong>
+describes a distribution over functions at initialization. A <strong>neural tangent
+kernel</strong>, or NTK, describes how parameter changes affect predictions. They are
+related objects in wide-network theory, but they answer different questions.</p>
+<p>For a scalar-output network, the empirical NTK is</p>
+<div class="math">\[
+K_t(x,x&#x27;) = \nabla_\theta f_{\theta_t}(x)^\top
+             \nabla_\theta f_{\theta_t}(x&#x27;).
+\]</div>
+<p>With the summed squared loss <span class="math">\(\mathcal{L}=\frac12\sum_j(f(x_j)-y_j)^2\)</span> and
+Euclidean gradient flow <span class="math">\(\dot\theta=-\nabla_\theta\mathcal{L}\)</span>, the training
+predictions satisfy</p>
+<div class="math">\[
+\frac{d f_t(x_i)}{dt}
+= -\sum_j K_t(x_i,x_j)\bigl(f_t(x_j)-y_j\bigr).
+\]</div>
+<p>This identity follows directly from the chain rule. Approximating <span class="math">\(K_t\)</span> by a
+fixed <span class="math">\(K_0\)</span> makes the dynamics much easier to solve, but freezes internal
+features. Averaging the loss over <span class="math">\(P\)</span> samples would add a factor of <span class="math">\(1/P\)</span> on the
+right-hand side; a preconditioned optimizer changes the kernel governing these
+dynamics.</p>
+<h4>Small Gaussian perturbations and the four-point vertex</h4>
+<p>To go beyond the frozen infinite-width limit, Roberts, Yaida and Hanin expand
+the layer-<span class="math">\(\ell\)</span> preactivation distribution in powers of <span class="math">\(1/n\)</span> around the
+Gaussian fixed point. The leading non-Gaussian interaction is captured by the
+connected <strong>four-point vertex</strong> <span class="math">\(V^{(\ell)}\)</span>, measuring how squared preactivations
+of distinct neurons become statistically correlated. Treated as a discrete
+renormalization-group recursion across layers at criticality (<span class="math">\(\chi_\parallel = 1\)</span>),
+each layer adds an <span class="math">\(O(1/n)\)</span> non-Gaussian kick:</p>
+<div class="math">\[
+V^{(\ell+1)} = \chi_\parallel^2\, V^{(\ell)} + \frac{1}{n_\ell}\,\mathrm{Var}\!\bigl[\phi(z)\phi(z)\bigr] + \mathcal{O}\!\left(\frac{1}{n^2}\right)
+\;\overset{\chi_\parallel = 1}{\Longrightarrow}\;
+\frac{V^{(L)}}{\bigl(K^{(L)}\bigr)^2} \propto \frac{L}{n}.
+\]</div>
+<p>For ReLU networks tuned to criticality (<span class="math">\(\sigma_w^2 = 2\)</span>, <span class="math">\(\sigma_b = 0\)</span>), the
+leading constant equals <span class="math">\(5\)</span>, predicting <span class="math">\(V^{(\ell)}/K^2 \approx 5(\ell - 1)/n\)</span>
+for small <span class="math">\(r = (\ell - 1)/n\)</span>. When <span class="math">\(0 < L/n \ll 1\)</span>, perturbation theory yields
+an analytic <span class="math">\(O(L/n)\)</span> drift in the NTK (<span class="math">\(dK_t/dt \neq 0\)</span>). When <span class="math">\(L/n\)</span> becomes
+order one, higher cumulants accumulate and perturbative expansions around the
+Gaussian limit break down.</p>
+<p>The same aspect ratio emerges independently from <strong>random matrix theory (RMT)</strong>
+and <strong>free probability</strong>. Because the input–output Jacobian of a depth-<span class="math">\(L\)</span>
+network is a product of random matrices <span class="math">\(J = \prod_{\ell=1}^L D^{(\ell)} W^{(\ell)}\)</span>,
+Pennington, Schoenholz and Ganguli used Voiculescu's free multiplicative
+S-transform to show that even at criticality, i.i.d. Gaussian weights broaden
+the Jacobian spectrum with depth, whereas orthogonal weights paired with smooth
+saturating activations can achieve <strong>dynamical isometry</strong> (all singular values
+concentrated near 1)
+(<a href="https://arxiv.org/abs/1711.04735">NeurIPS 2017</a>). In the joint large-width and
+large-depth limit, Hanin and Nica proved that finite-width fluctuations of deep
+ReLU random-matrix products are likewise governed by <span class="math">\(L/n\)</span>
+(<a href="https://arxiv.org/abs/1812.05994">Commun. Math. Phys. 2020; preprint Dec 2018</a>).</p>
+<p>We can observe the <span class="math">\(L/n\)</span> data collapse directly in PyTorch by measuring the
+empirical cross-neuron connected four-point correlator across <span class="math">\(M = 3{,}000\)</span>
+independent critical ReLU networks per width (<span class="math">\(n \in \{32, 64, 128, 256, 512\}\)</span>,
+depths up to <span class="math">\(L = 24\)</span>):</p>
+<div class="code-cell"><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">]:</span>
+    <span class="n">M</span><span class="p">,</span> <span class="n">max_L</span> <span class="o">=</span> <span class="mi">3000</span><span class="p">,</span> <span class="mi">24</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="n">x</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_L</span><span class="p">):</span>
+        <span class="n">std</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="k">if</span> <span class="n">l</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="o">*</span> <span class="n">std</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">bmm</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">h</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">z2</span> <span class="o">=</span> <span class="n">z</span> <span class="o">*</span> <span class="n">z</span>
+        <span class="n">K</span> <span class="o">=</span> <span class="n">z2</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="n">V_norm</span> <span class="o">=</span> <span class="p">((</span><span class="n">z2</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">z2</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">-</span> <span class="n">K</span> <span class="o">*</span> <span class="n">K</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">K</span> <span class="o">*</span> <span class="n">K</span><span class="p">)</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+</code></pre></div><figure class="figure">
+<img src="../assets/dlt-four-point-collapse.svg" width="760" height="360" loading="lazy" alt="Empirical connected four-point vertex V^(l)/K^2 across five network widths n=32 to 512 collapsing onto a single curve versus aspect ratio r=(l-1)/n, matching the leading slope 5r at small r before curving upward.">
+<figcaption class="cap">Empirical four-point vertex across \(M = 3{,}000\) critical ReLU networks per width (PyTorch, local RTX 3090). Raw depth curves (left) separate by width, then collapse onto one universal curve against \(r = (\ell - 1)/n\) (right): the small-\(r\) empirical slope (\(r \le 0.06\)) is \(5.44\) versus the leading-order prediction \(5.00\), curving upward as higher-order non-Gaussian terms grow.</figcaption>
+</figure>
+
+<h2 id="feature-dynamics">1. Following feature learning through time</h2>
+
+<p><strong>Dynamical mean-field theory (DMFT)</strong> replaces the description of every parameter
+with equations for collective quantities, including correlations of activations
+and gradients across examples and training times. These quantities determine
+the evolution of representations and predictions together.</p>
+<p>Bordelon and Pehlevan derived self-consistent equations for infinite-width
+networks that retain feature learning. Their analysis includes regimes where
+the static NTK approximation and leading-order perturbation theory fail while
+the self-consistent description remains accurate.
+<a href="https://arxiv.org/abs/2205.09653">Foundational work, first posted in 2022</a>.</p>
+<p>This is a useful correction to the intuition that infinite width necessarily
+eliminates feature learning: the outcome depends on how the network and its
+updates are scaled as width grows.</p>
+<p>The approach has also reached transformers. Bordelon, Chaudhry and Pehlevan
+analyze training limits obtained by increasing attention-head dimension, head
+count or depth. These limits can have different statistical descriptions and
+different learned features. Their model allows attention to change throughout
+training, and they test convergence to the predicted limits numerically.
+<a href="https://arxiv.org/abs/2405.15712">Infinite Limits of Multi-head Transformer Dynamics, NeurIPS 2024</a>.</p>
+<p><strong>What advances beyond the book:</strong> collective descriptions can follow substantial
+<span class="math">\(O(1)\)</span> representation changes non-perturbatively. The limits and
+parameterizations remain part of the claim; the equations are not an exact
+simulator of any finite transformer.</p>
+<h2 id="depth-data-width">2. Depth, data and width together</h2>
+
+<p>A particularly direct continuation is Hanin and Zlokapa's <strong>Gibbs Measures from
+Deep Shaped Multilayer Perceptrons</strong>, published in <em>Physical Review Letters</em> in
+February 2026. It studies Bayesian posteriors in networks with specially scaled
+nonlinearities using a diagrammatic, perturbative calculation.</p>
+<p>With depth <span class="math">\(L\)</span>, sample count <span class="math">\(P\)</span> and width <span class="math">\(N\)</span>, a controlling quantity is</p>
+<div class="math">\[
+\rho = \frac{LP}{N}.
+\]</div>
+<p>When <span class="math">\(\rho\)</span> tends to zero, the posteriors coincide with those of a kernel method.
+When it approaches a positive value, the analysis produces data-dependent
+deformations of the kernels and explicit first-order feature corrections. The
+large-depth, large-width and large-data limits do not generally commute.
+<a href="https://doi.org/10.1103/xm8d-v66z">Hanin and Zlokapa, PRL 136, 067301</a>.</p>
+<p>The <a href="https://arxiv.org/abs/2405.16630">May 2024 preprint</a> is freely available under
+the title <em>Bayesian Inference with Deep Weakly Nonlinear Networks</em>. It describes
+the calculation as a physics-level perturbative analysis and states its data
+assumptions explicitly, including fewer training samples than input dimensions.</p>
+<p><strong>What advances beyond the book:</strong> sample count joins architecture in determining
+the learning regime. This ratio is a result for the paper's shaped-network
+Bayesian setting, not a universal feature-learning threshold for SGD or Adam.</p>
+<h2 id="parameterization">3. Scaling rules and modular norms that guide training</h2>
+
+<p>The choice of a large-network limit has practical consequences. <strong>Maximal-update
+parameterization</strong>, usually written <span class="math">\(\mu\)</span>P, scales initialization and training
+hyperparameters with width so that feature updates remain <span class="math">\(\Theta(1)\)</span>. It also
+motivates tuning hyperparameters on smaller networks and transferring them to
+larger ones. Yang and Hu's underlying feature-learning construction appeared as
+a November 2020 preprint and at ICML 2021, so it predates the book's publication.
+<a href="https://arxiv.org/abs/2011.14522">Feature Learning in Infinite-Width Neural Networks</a>.
+The practical hyperparameter-transfer method was developed in
+<a href="https://arxiv.org/abs/2203.03466">Tensor Programs V, 2022</a>.</p>
+<p>Recent work asks how to preserve useful learning when <strong>depth also changes</strong>.
+Consider a Pre-LayerNorm residual stream with a depth-dependent branch multiplier:</p>
+<div class="math">\[
+h^{(\ell+1)} = h^{(\ell)} + \frac{1}{L^{\alpha}}\,\mathcal{F}_\ell\!\left(\mathrm{LN}\bigl(h^{(\ell)}\bigr);\, W^{(\ell)}\right).
+\]</div>
+<p>Without attenuation (<span class="math">\(\alpha = 0\)</span>), residual variance accumulates linearly with
+<span class="math">\(L\)</span>. Setting <span class="math">\(\alpha = \tfrac{1}{2}\)</span> stabilizes initialization variance through a
+diffusive limit, yet can drift deep blocks back toward lazy dynamics or disrupt
+depth-wise learning-rate transfer. In <strong>CompleteP</strong>, Dey and colleagues study a
+parameterization (<span class="math">\(\alpha = 1\)</span>, i.e., <span class="math">\(1/L\)</span> residual scaling paired with matched
+per-module learning-rate and AdamW scaling) that combines depth-wise
+hyperparameter transfer with non-lazy learning across all layers. For models with
+about 1.5 billion non-embedding parameters, the authors report 11.8% and 34.4%
+FLOP savings over <span class="math">\(\mu\)</span>P for an optimized model shape and a 179-layer model,
+respectively. These estimates use fitted loss-versus-compute curves; they are not
+measured wall-clock speedups.
+<a href="https://arxiv.org/abs/2505.01618">Don't be lazy: CompleteP enables compute-efficient deep transformers, NeurIPS 2025</a>.</p>
+<p>A closely related geometric viewpoint comes from the <strong>modular norm</strong> and
+<strong>modular duality</strong>. Large and colleagues define a recursive architecture-wide
+norm from atomic layer norms, proving Lipschitz gradient bounds and learning-rate
+transfer across width and depth
+(<a href="https://arxiv.org/abs/2405.14813">Scalable Optimization in the Modular Norm, NeurIPS 2024; preprint May 2024</a>).
+Bernstein and Newhouse recast common optimizers (without exponential moving
+averages) as exact non-Euclidean steepest descent under operator norms tailored
+to each layer's role
+(<a href="https://arxiv.org/abs/2409.20325">Old Optimizer, New Norm: An Anthology, Sep 2024</a>).
+For a linear weight matrix mapping unit-RMS inputs to unit-RMS outputs, steepest
+descent under the <strong>RMS-to-RMS operator norm</strong> yields the orthogonal polar factor
+<span class="math">\(\mathrm{msign}(G) = U V^\top\)</span>:</p>
+<div class="math">\[
+\Delta W = \arg\min_{\Delta W}\!\left[\langle G, \Delta W\rangle + \frac{\lambda}{2}\|\Delta W\|_{\mathrm{RMS}\to\mathrm{RMS}}^2\right]
+= -\frac{1}{\lambda}\sqrt{\frac{n_{\mathrm{out}}}{n_{\mathrm{in}}}}\,\mathrm{msign}(G),
+\]</div>
+<p>which can be approximated cheaply on GPUs with quintic Newton–Schulz iterations
+(the spectral update behind optimizers such as <strong>Muon</strong>).</p>
+<p>To see depth-and-width hyperparameter transfer in practice, we train Pre-LN
+residual MLPs across four joint scales—from <span class="math">\((n=64, L=4)\)</span> up to <span class="math">\((n=384, L=24)\)</span>—on
+a nonlinear synthetic teacher task under both Standard Parameterization (<span class="math">\(\alpha=0\)</span>)
+and <span class="math">\(\mu\)</span>P + CompleteP (<span class="math">\(\alpha=1\)</span>):</p>
+<div class="code-cell"><pre class="highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">ResBlockMLP</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_in</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;completep&quot;</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">width</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">emb</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_in</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">([</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">elementwise_affine</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+                          <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span>
+                          <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">depth</span><span class="p">)</span>
+        <span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;completep&quot;</span><span class="p">:</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">emb</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;completep&quot;</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="k">for</span> <span class="n">blk</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+            <span class="n">h</span> <span class="o">=</span> <span class="n">h</span> <span class="o">+</span> <span class="n">gain</span> <span class="o">*</span> <span class="n">blk</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">width</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">&quot;completep&quot;</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">h</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div><figure class="figure">
+<img src="../assets/dlt-completep-transfer.svg" width="760" height="360" loading="lazy" alt="Validation MSE versus base learning rate across four joint width and depth scales from n=64 L=4 to n=384 L=24. Standard parameterization shifts optimal learning rate leftward by 128x and diverges at n=384 L=24, while muP plus CompleteP aligns deep scales on log2 learning rate -4 with roughly fourfold lower MSE.">
+<figcaption class="cap">Joint width-and-depth learning-rate sweep on a nonlinear synthetic teacher (PyTorch AdamW, 80 steps, local RTX 3090). Under Standard Parameterization (left), the best \(\log_2(\eta)\) drifts from \(-8\) to \(-15\) and the deepest network diverges across the grid. Under \(\mu\)P + CompleteP with \(1/L\) branch scaling (right), scales \((128,8)\), \((256,16)\) and \((384,24)\) all share the same optimum at \(\log_2(\eta) = -4\) with validation MSE \(0.27\)–\(0.31\).</figcaption>
+</figure>
+
+<p><strong>Why this matters:</strong> the theory suggests concrete scaling and preconditioning
+rules. The Cerebras CS-3 FLOP savings belong to CompleteP's specific transformer
+experiments, and the toy plot above illustrates the mechanism on residual MLPs
+rather than guaranteeing a universal speedup on every architecture.</p>
+<h2 id="scaling-laws">4. Explaining scaling-law exponents</h2>
+
+<p>A measured relation such as</p>
+<div class="math">\[
+\mathcal{E}(C) \approx \mathcal{E}_{\infty} + A C^{-\alpha}
+\]</div>
+<p>summarizes how error changes with compute <span class="math">\(C\)</span>. A mechanism should also explain
+what determines <span class="math">\(\alpha\)</span>, and when the relation changes.</p>
+<p>In <strong>How Feature Learning Can Improve Neural Scaling Laws</strong>, Bordelon, Atanasov
+and Pehlevan analyze a solvable model beyond the fixed-kernel regime. The outcome
+depends on the target's difficulty relative to the initial kernel. For hard
+targets outside its reproducing kernel Hilbert space—the function space
+associated with that kernel—feature learning can improve the training-time and
+compute exponents. For easier targets, the exponents need not change.
+<a href="https://arxiv.org/abs/2409.17858">ICLR 2025; preprint first posted in 2024</a>.</p>
+<p><strong>What advances beyond fitting curves:</strong> representation learning can change the
+rate at which extra compute pays off. The analytical result is established in
+a simplified model, with supporting experiments on nonlinear networks. It does
+not identify one universal exponent for language-model training.</p>
+<h2 id="optimization">5. Optimization at the edge of stability</h2>
+
+<p>For gradient descent on a positive-curvature quadratic, stability requires the
+step size to be sufficiently small. Along a direction with curvature <span class="math">\(\lambda\)</span>,
+the relevant threshold is <span class="math">\(\eta\lambda=2\)</span>.</p>
+<p>Neural-network training often approaches this boundary:</p>
+<div class="math">\[
+\eta\,\lambda_{\max}(H) \approx 2,
+\]</div>
+<p>where <span class="math">\(\eta\)</span> is the learning rate and <span class="math">\(H\)</span> the loss Hessian. Loss can rise during
+individual steps as the parameters oscillate, even while longer-term training
+makes progress. Changes in curvature can feed back on those oscillations.</p>
+<p><strong>Understanding Optimization in Deep Learning with Central Flows</strong>, by Cohen,
+Damian and colleagues, develops differential equations for the time-averaged
+trajectory <span class="math">\(\bar\theta(t)\)</span> of oscillatory optimizers. Once sharpness
+<span class="math">\(S(\theta) = \lambda_{\max}(H(\theta))\)</span> reaches the stability boundary <span class="math">\(2/\eta\)</span>,
+the oscillation variance <span class="math">\(\sigma^2(t) \ge 0\)</span> acts as an implicit regularizer
+steering the averaged trajectory toward flatter regions:</p>
+<div class="math">\[
+\frac{d\bar{\theta}}{dt} = -\eta\left(\nabla \mathcal{L}(\bar{\theta}) + \frac{1}{2}\,\sigma^2(t)\,\nabla S(\bar{\theta})\right),
+\qquad S(\bar{\theta}) = \frac{2}{\eta}.
+\]</div>
+<p>Their predictions capture long-term trajectories numerically and explain how
+adaptive optimizers interact with local loss geometry.
+<a href="https://centralflows.github.io/">ICLR 2025 paper and illustrated explanation</a>.</p>
+<p>The experiment below measures the exact top Hessian eigenvalue via autograd
+Hessian–vector products during full-batch GD on a 3-layer <code>tanh</code> MLP, alongside
+a 5-step Newton–Schulz <strong>Muon</strong> comparison on anisotropic power-law regression
+data:</p>
+<div class="code-cell"><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">top_hessian_eig</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n_iter</span><span class="o">=</span><span class="mi">14</span><span class="p">):</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">y</span><span class="p">),</span> <span class="n">params</span><span class="p">,</span> <span class="n">create_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">params</span><span class="p">]</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="n">vi</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">((</span><span class="n">u</span> <span class="o">*</span> <span class="n">u</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">vi</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_iter</span><span class="p">):</span>
+        <span class="n">gv</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">g</span> <span class="o">*</span> <span class="n">vi</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">vi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+        <span class="n">hv</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">gv</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">retain_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">eig</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">hvi</span> <span class="o">*</span> <span class="n">vi</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">for</span> <span class="n">hvi</span><span class="p">,</span> <span class="n">vi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">hv</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+        <span class="n">norm</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">((</span><span class="n">hvi</span> <span class="o">*</span> <span class="n">hvi</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">for</span> <span class="n">hvi</span> <span class="ow">in</span> <span class="n">hv</span><span class="p">))</span> <span class="o">+</span> <span class="mf">1e-12</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="n">hvi</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">/</span> <span class="n">norm</span> <span class="k">for</span> <span class="n">hvi</span> <span class="ow">in</span> <span class="n">hv</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">eig</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">newton_schulz_msign</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="mf">3.4445</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.7750</span><span class="p">,</span> <span class="mf">2.0315</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">+</span> <span class="mf">1e-7</span><span class="p">)</span>
+    <span class="n">transposed</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">transposed</span><span class="p">:</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">A</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">A</span><span class="p">))</span> <span class="o">@</span> <span class="n">X</span>
+    <span class="k">return</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="k">if</span> <span class="n">transposed</span> <span class="k">else</span> <span class="n">X</span>
+</code></pre></div><figure class="figure">
+<img src="../assets/dlt-eos-muon.svg" width="760" height="360" loading="lazy" alt="Left panel shows exact top Hessian eigenvalue during PyTorch full-batch GD rising and oscillating around 2/eta for eta=0.14 (threshold 14.3) and eta=0.22 (threshold 9.1). Right panel shows log10 MSE on anisotropic power-law data where Newton-Schulz Muon outperforms AdamW and SGD with momentum.">
+<figcaption class="cap">Left: exact autograd HVP sharpness \(\lambda_{\max}(H)\) during deterministic GD on a 3-layer <code>tanh</code> MLP; both learning rates sharpen past and self-regulate near their \(2/\eta\) thresholds (\(14.3\) and \(9.1\)) while loss drops non-monotonically (\(0.98 \to 0.11\)). Right: on anisotropic data (\(\lambda_k \propto k^{-1.3}\)), 5-step Newton–Schulz Muon reaches \(0.023\) MSE versus \(0.033\) for AdamW and \(0.179\) for SGD+momentum.</figcaption>
+</figure>
+
+<p><strong>Connection to effective theory:</strong> averaging over fast oscillations exposes
+slower dynamics that small-step gradient flow misses. The strongest demonstrations
+concern deterministic optimization; realistic stochastic training introduces
+additional noise effects, and the threshold <span class="math">\(\eta\lambda_{\max}=2\)</span> applies to
+ordinary gradient descent rather than every preconditioned optimizer.</p>
+<h2 id="in-context">6. When depth helps in-context learning and serial computation</h2>
+
+<p>In-context learning adapts predictions using examples supplied in the input,
+without updating model weights. Explaining which resources make it effective
+requires separating width, depth, context length and training time.</p>
+<p>Bordelon, Letey and Pehlevan do this for regression in a deep linear
+self-attention model. Under isotropic or fixed-covariance task settings, their
+analysis finds that depth helps only when context length is limited. When
+structured covariances vary across contexts through random rotations, depth
+can remain helpful even with unlimited context. Their joint asymptotic analysis
+connects risk to model shape and computational resources.
+<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/24d36eee157559e0d2549455fba28f6a-Abstract-Conference.html">Theory of Scaling Laws for In-Context Regression, ICLR 2026; preprint first posted in October 2025</a>.</p>
+<p>From a complementary circuit-complexity angle, Merrill and Sabharwal prove that
+fixed-depth log-precision transformers sit inside the parallel complexity class
+<span class="math">\(\mathsf{TC}^0\)</span>, which limits inherently sequential state tracking unless vertical
+depth grows or autoregressive <strong>chain-of-thought</strong> tokens supply serial
+intermediate steps (<a href="https://arxiv.org/abs/2310.07923">ICLR 2024; preprint Oct 2023</a>).</p>
+<p><strong>Why it matters:</strong> the benefit of depth is tied both to task covariance
+structure and to sequential computational depth. Both results analyze idealized
+transformer abstractions rather than full natural-language reasoning.</p>
+<h2 id="compositional">7. Compositional hierarchies and why depth beats fixed kernels</h2>
+
+<p>Static kernel limits (including infinite-width NTK) struggle to explain why deep
+networks avoid the curse of dimensionality on natural data. A sharper answer
+comes from modeling data as <strong>hierarchically compositional</strong>.</p>
+<p>In <strong>How Deep Neural Networks Learn Compositional Data: The Random Hierarchy
+Model</strong>, Cagnetta, Petrini, Tomasini, Favero and Wyart build a tree-structured
+synthetic grammar of depth <span class="math">\(L\)</span>, branching factor <span class="math">\(s\)</span>, vocabulary size <span class="math">\(v\)</span>, and
+<span class="math">\(m\)</span> synonymous production rules per symbol
+(<a href="https://arxiv.org/abs/2307.02129">Physical Review X, July 2024; preprint July 2023</a>).
+Because synonyms substitute independently at every node, the space of valid
+inputs grows doubly exponentially in <span class="math">\(L\)</span>. Fixed kernels cannot learn internal
+synonym invariances and require exponentially many samples, whereas deep
+feature-learning networks recover local invariances layer by layer once
+input–label correlations exceed sampling noise:</p>
+<div class="math">\[
+P_{\mathrm{kernel}} \sim m^{s^L}
+\qquad \text{versus} \qquad
+P_{\mathrm{deep}} \sim v\, m^{s+1}
+\quad (\text{or } n_c m^L \text{ under class-level hierarchy}).
+\]</div>
+<p>On the dynamical side, Abbe, Boix-Adserà and Misiakiewicz characterize how SGD
+traverses compositional targets sequentially via <strong>leap complexity</strong> and
+<strong>saddle-to-saddle dynamics</strong>: low-degree interactions are learned first and
+unlock higher-degree leaps in stages rather than all at once
+(<a href="https://arxiv.org/abs/2302.11055">COLT 2023; preprint Feb 2023</a>).</p>
+<p>A small PyTorch test on a 24-dimensional compositional target
+<span class="math">\(y = 0.75\,x_0 x_1 x_2 x_3 + 0.25\,x_0 x_1\)</span> illustrates the separation against the
+exact analytical infinite-width ReLU arc-cosine NTK:</p>
+<div class="code-cell"><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">relu_ntk_gram</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">24</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">clamp</span><span class="p">((</span><span class="n">A</span> <span class="o">@</span> <span class="n">B</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="n">d</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9999</span><span class="p">,</span> <span class="mf">0.9999</span><span class="p">)</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">acos</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="n">theta</span><span class="p">)</span> <span class="o">*</span> <span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="p">((</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="n">theta</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+</code></pre></div><figure class="figure">
+<img src="../assets/dlt-compositional-vs-ntk.svg" width="680" height="340" loading="lazy" alt="Test MSE versus training sample size P from 64 to 2048 on a 24-dimensional compositional target. At P=2048, the frozen ReLU NTK stalls at 0.566 MSE while a 4-layer feature-learning MLP reaches 0.029 MSE, 19.6x lower.">
+<figcaption class="cap">Empirical sample complexity on a 24-D hierarchical compositional target (\(N_{\text{test}} = 1{,}500\), PyTorch). At \(P = 2{,}048\), the exact frozen analytical ReLU NTK ridge regressor stays at \(0.566\) MSE, while the shallow MLP reaches \(0.054\) and the 4-layer feature-learning MLP drops to \(0.029\) MSE (\(19.6\times\) lower than the frozen kernel).</figcaption>
+</figure>
+
+<p><strong>Scope:</strong> synthetic hierarchies and Boolean staircases isolate compositionality
+cleanly; real language and image distributions mix compositional syntax with
+sparse factual memorization and heavy-tailed Zipfian frequencies.</p>
+<h2 id="singular-geometry">8. Singular learning theory, developmental stages and geometry</h2>
+
+<p>Classical statistical asymptotics (such as BIC) assume a <strong>regular</strong> parameter
+space with an invertible Fisher information matrix. Neural networks violate this
+assumption everywhere: neuron permutations, rescaling symmetries, dead units and
+low-rank bottlenecks make the parameter-to-function map highly <strong>singular</strong>.</p>
+<p>In Sumio Watanabe's <strong>Singular Learning Theory (SLT)</strong>, algebraic geometry
+(resolution of singularities) replaces the raw parameter count <span class="math">\(d/2\)</span> in the
+Bayesian free energy with a geometric invariant—the <strong>real log canonical
+threshold (RLCT)</strong> <span class="math">\(\lambda\)</span>:</p>
+<div class="math">\[
+F_n = -\ln Z_n = n\, L_n(w^*) + \lambda \ln n - (m - 1)\ln\ln n + \mathcal{O}_p(1),
+\qquad \lambda_{\mathrm{singular}} \ll \frac{d}{2}.
+\]</div>
+<p>Degenerate, lower-<span class="math">\(\lambda\)</span> solutions occupy vastly larger local parameter volume,
+inducing a geometric Occam's razor even in heavily overparameterized models. To
+measure this quantity in finite neural networks, Lau, Murfet, Wei and colleagues
+introduced the <strong>Local Learning Coefficient (LLC)</strong> <span class="math">\(\hat\lambda(w^*)\)</span>, estimated
+via localized Stochastic Gradient Langevin Dynamics (SGLD) around any checkpoint
+(<a href="https://arxiv.org/abs/2308.12108">Quantifying Degeneracy in Singular Models via the Learning Coefficient, Aug 2023</a>):</p>
+<div class="math">\[
+\hat{\lambda}(w^*) = n\beta\left(\mathbb{E}_{w \mid w^*,\,\gamma}\!\bigl[\hat{L}_n(w)\bigr] - \hat{L}_n(w^*)\right),
+\qquad p(w \mid w^*,\gamma) \propto \exp\!\left(-n\beta \hat{L}_n(w) - \frac{\gamma}{2}\|w - w^*\|^2\right).
+\]</div>
+<p>Applied to transformers during training, tracking <span class="math">\(\hat\lambda\)</span> reveals discrete
+<strong>developmental stages</strong>—plateaus punctuated by geometric reorganizations as
+internal circuits form
+(<a href="https://arxiv.org/abs/2402.02364">The Developmental Landscape of In-Context Learning, Feb 2024</a>).
+This geometric perspective sits naturally alongside <strong>neural collapse</strong> at the
+classification head (where last-layer class means converge to a symmetric simplex
+equiangular tight frame) and <strong>superposition</strong> in intermediate layers (packing
+more sparse features than ambient dimensions as nearly orthogonal directions).</p>
+<p>We can observe a developmental LLC transition directly on the standard modular
+addition grokking benchmark <span class="math">\((a + b) \bmod 59\)</span> trained with AdamW and weight
+decay:</p>
+<div class="code-cell"><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">estimate_llc_sgld</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">a_tr</span><span class="p">,</span> <span class="n">b_tr</span><span class="p">,</span> <span class="n">y_tr</span><span class="p">,</span> <span class="n">n_steps</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1.5e-4</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">nbeta</span><span class="o">=</span><span class="mf">120.0</span><span class="p">):</span>
+    <span class="n">w_star</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">()]</span>
+    <span class="n">base_loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">a_tr</span><span class="p">,</span> <span class="n">b_tr</span><span class="p">),</span> <span class="n">y_tr</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+    <span class="n">w_cur</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">w_star</span><span class="p">]</span>
+    <span class="n">losses</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">linear</span><span class="p">(</span><span class="n">w_cur</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">a_tr</span><span class="p">]</span> <span class="o">+</span> <span class="n">w_cur</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">b_tr</span><span class="p">],</span> <span class="n">w_cur</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">linear</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w_cur</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="n">y_tr</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;=</span> <span class="mi">12</span><span class="p">:</span>
+            <span class="n">losses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+        <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">w_cur</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">ws</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">w_cur</span><span class="p">,</span> <span class="n">w_star</span><span class="p">,</span> <span class="n">grads</span><span class="p">):</span>
+                <span class="n">w</span><span class="o">.</span><span class="n">add_</span><span class="p">(</span><span class="n">nbeta</span> <span class="o">*</span> <span class="n">g</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">ws</span><span class="p">),</span> <span class="n">alpha</span><span class="o">=-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span>
+                <span class="n">w</span><span class="o">.</span><span class="n">add_</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="n">alpha</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">eps</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">nbeta</span> <span class="o">*</span> <span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">losses</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">losses</span><span class="p">)</span> <span class="o">-</span> <span class="n">base_loss</span><span class="p">))</span>
+</code></pre></div><figure class="figure">
+<img src="../assets/dlt-grokking-llc.svg" width="760" height="360" loading="lazy" alt="Left panel shows train and test accuracy on modular addition mod 59: train reaches 100 percent by step 120 while test groks from 45 percent to 99.7 percent. Right panel shows SGLD Local Learning Coefficient spiking to 102.4 during memorization and collapsing 12x to 8.5 during generalization alongside effective spectral rank falling from 59.0 to 33.0.">
+<figcaption class="cap">Modular addition \((a+b)\bmod 59\) trained with AdamW (\(\text{wd} = 0.8\), PyTorch RTX 3090). At step 120 the network memorizes \(100\%\) of training pairs (\(45\%\) test) and its SGLD LLC peaks at \(102.4\). As test accuracy groks to \(99.7\%\) by step 1800, the empirical LLC collapses \(12\times\) to \(8.5\) while the effective spectral rank of the hidden weight matrix compresses from \(59.0\) to \(33.0\).</figcaption>
+</figure>
+
+<p><strong>Honest limitation:</strong> Watanabe's theorem characterizes exact Bayesian posteriors
+as <span class="math">\(n \to \infty\)</span>, whereas real training uses non-equilibrium SGD or AdamW, and
+finite-step SGLD LLC estimates depend sensitively on the localization scale
+<span class="math">\(\gamma\)</span> and inverse temperature <span class="math">\(n\beta\)</span>. Bridging singular Bayesian geometry
+with non-equilibrium optimization remains an active open problem.</p>
+<h2 id="reading">Reproducing the experiments &amp; what to read next</h2>
+
+<p>All five empirical SVG figures above were generated by the self-contained
+companion script <code>code/dl_theory_experiments.py</code> in this repository (about 40
+seconds end-to-end on a single RTX 3090, or a few minutes on CPU):</p>
+<div class="code-cell"><pre class="highlight"><code>python3<span class="w"> </span>code/dl_theory_experiments.py<span class="w"> </span>--run
+</code></pre></div><p>The following map connects the questions in this post to a manageable reading path.</p>
+<table>
+<thead>
+<tr>
+  <th>If you want to understand…</th>
+  <th>Start with…</th>
+  <th>Keep track of…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>The book's perturbative starting point</td>
+  <td><a href="https://arxiv.org/abs/2106.10165">Roberts–Yaida–Hanin</a></td>
+  <td>Criticality, <span class="math">\(1/n\)</span> expansion and the <span class="math">\(L/n\)</span> four-point vertex</td>
+</tr>
+<tr>
+  <td>Random matrix products &amp; isometry</td>
+  <td><a href="https://arxiv.org/abs/1711.04735">Pennington–Schoenholz–Ganguli</a> &amp; <a href="https://arxiv.org/abs/1812.05994">Hanin–Nica</a></td>
+  <td>Free S-transform at init and finite-<span class="math">\(L/n\)</span> Jacobian fluctuations</td>
+</tr>
+<tr>
+  <td>The closest Bayesian continuation</td>
+  <td><a href="https://doi.org/10.1103/xm8d-v66z">Hanin–Zlokapa</a></td>
+  <td>Shaped nonlinearities and joint <span class="math">\(\rho = LP/N\)</span> limits</td>
+</tr>
+<tr>
+  <td>Strong feature-learning dynamics</td>
+  <td><a href="https://arxiv.org/abs/2205.09653">Bordelon–Pehlevan DMFT</a></td>
+  <td>Parameterization and evolving collective kernels</td>
+</tr>
+<tr>
+  <td>Practical scaling &amp; operator norms</td>
+  <td><a href="https://arxiv.org/abs/2505.01618">CompleteP</a> &amp; <a href="https://arxiv.org/abs/2405.14813">Modular Norm</a></td>
+  <td><span class="math">\(1/L\)</span> residual scaling, RMS-to-RMS norms and experimental scope</td>
+</tr>
+<tr>
+  <td>Why scaling exponents change</td>
+  <td><a href="https://arxiv.org/abs/2409.17858">Feature learning and scaling laws</a></td>
+  <td>Target difficulty relative to the initial kernel</td>
+</tr>
+<tr>
+  <td>Oscillatory optimization</td>
+  <td><a href="https://centralflows.github.io/">Central flows</a></td>
+  <td>Finite learning rates and deterministic versus stochastic dynamics</td>
+</tr>
+<tr>
+  <td>Why transformer depth helps</td>
+  <td><a href="https://arxiv.org/abs/2510.01098">In-context regression scaling</a> &amp; <a href="https://arxiv.org/abs/2310.07923">CoT expressivity</a></td>
+  <td>Task covariance, context length and <span class="math">\(\mathsf{TC}^0\)</span> serial depth</td>
+</tr>
+<tr>
+  <td>Compositional depth advantage</td>
+  <td><a href="https://arxiv.org/abs/2307.02129">Random Hierarchy Model</a> &amp; <a href="https://arxiv.org/abs/2302.11055">Leap complexity</a></td>
+  <td>Synthetic tree grammars and saddle-to-saddle training stages</td>
+</tr>
+<tr>
+  <td>Singular geometry &amp; grokking</td>
+  <td><a href="https://arxiv.org/abs/2308.12108">Local Learning Coefficient</a> &amp; <a href="https://arxiv.org/abs/2402.02364">Developmental landscape</a></td>
+  <td>Bayesian RLCT asymptotics versus localized SGLD diagnostics</td>
+</tr>
+</tbody>
+</table>
+<p>For a broader map, Simon and colleagues' April 2026 perspective
+<strong><a href="https://arxiv.org/abs/2604.21691">There Will Be a Scientific Theory of Deep Learning</a></strong>
+brings together solvable models, tractable limits, macroscopic laws,
+hyperparameter theories and recurring phenomena under the proposed name
+<em>learning mechanics</em>. It is a research perspective and guide to open problems,
+rather than a completed unified theory.</p>
+<p>My reading of these results is that the field is making steady progress toward
+quantitative explanations of the learning process. The remaining challenge is
+to connect those explanations across regimes: from perturbative <span class="math">\(L/n\)</span> expansions
+to <span class="math">\(O(1)\)</span> feature learning, from Bayesian singular geometry to non-equilibrium
+SGD and spectral optimizers, and from simplified compositional tasks to the
+representations and algorithms learned by pretrained models.</p>
+<p>Related on this blog: the
+<a href="rmt-deep-learning-series.html">Random Matrices Meet Deep Learning series roadmap</a>
+and the <a href="free-probability-deep-learning.html">Free Probability &amp; Deep Learning draft</a>
+develop the spectral tools behind several of these questions.</p>
+</div></div>
+</article>
+</main>
+<footer class="post-foot">Research overview · literature & experiments updated 11 December 2026 · built 2026-12-11</footer>
+
+</body></html>

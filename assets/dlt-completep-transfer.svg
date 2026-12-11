@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="title desc">
+<title id="title">Zero-shot learning-rate transfer: Standard Parameterization versus CompleteP</title>
+<desc id="desc">Left panel shows validation MSE versus log2 learning rate for Pre-LN ResNets under standard parameterization across four scales from n=64 L=4 to n=384 L=24, where optimal learning rates drift leftward by 128x and the deepest model diverges. Right panel shows muP plus CompleteP 1/L residual scaling aligning deep scales on log2 learning rate -4 with roughly fourfold lower loss.</desc>
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="196.0" y="34.0" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#193653" text-anchor="middle">A. Standard Param (LR drifts left)</text>
+<line x1="62.0" y1="292.0" x2="330.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="296.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">0.0</text>
+<line x1="62.0" y1="169.0" x2="330.0" y2="169.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="173.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">1.0</text>
+<line x1="62.0" y1="46.0" x2="330.0" y2="46.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="50.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">2.0</text>
+<line x1="62.0" y1="46.0" x2="62.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="62.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-15</text>
+<line x1="151.3" y1="46.0" x2="151.3" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="151.3" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-11</text>
+<line x1="240.7" y1="46.0" x2="240.7" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="240.7" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-7</text>
+<line x1="330.0" y1="46.0" x2="330.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="330.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-2</text>
+<path d="M62.0 46.0 V292.0 H330.0" fill="none" stroke="#193653" stroke-width="1.5"/>
+<text x="196.0" y="336.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle">Base learning rate log2(eta)</text>
+<text x="18.0" y="169.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle" transform="rotate(-90 18.0 169.0)">Val MSE</text>
+<path d="M62.0 97.9 L82.6 120.8 L103.2 138.8 L123.8 151.3 L144.5 157.0 L165.1 154.3 L185.7 163.2 L206.3 178.4" fill="none" stroke="#526276" stroke-width="2.3"/>
+<circle cx="206.3" cy="178.4" r="4.2" fill="#526276"/>
+<path d="M62.0 108.0 L82.6 134.6 L103.2 148.9 L123.8 157.2 L144.5 163.6" fill="none" stroke="#234f78" stroke-width="2.3"/>
+<circle cx="144.5" cy="163.6" r="4.2" fill="#234f78"/>
+<path d="M62.0 141.0 L82.6 146.1 L103.2 154.7" fill="none" stroke="#9a6a17" stroke-width="2.3"/>
+<circle cx="103.2" cy="154.7" r="4.2" fill="#9a6a17"/>
+<text x="532.0" y="34.0" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#193653" text-anchor="middle">B. muP + CompleteP (1/L aligned)</text>
+<line x1="402.0" y1="292.0" x2="662.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="394.0" y="296.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">0.0</text>
+<line x1="402.0" y1="169.0" x2="662.0" y2="169.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="394.0" y="173.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">1.0</text>
+<line x1="402.0" y1="46.0" x2="662.0" y2="46.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="394.0" y="50.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">2.0</text>
+<line x1="402.0" y1="46.0" x2="402.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="402.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-15</text>
+<line x1="488.7" y1="46.0" x2="488.7" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="488.7" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-11</text>
+<line x1="575.3" y1="46.0" x2="575.3" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="575.3" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-7</text>
+<line x1="662.0" y1="46.0" x2="662.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="662.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">-2</text>
+<path d="M402.0 46.0 V292.0 H662.0" fill="none" stroke="#193653" stroke-width="1.5"/>
+<text x="532.0" y="336.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle">Base learning rate log2(eta)</text>
+<text x="358.0" y="169.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle" transform="rotate(-90 358.0 169.0)">Val MSE</text>
+<rect x="611.0" y="46" width="22" height="246" fill="#f6efdf"/>
+<line x1="622.0" y1="46" x2="622.0" y2="292" stroke="#9a6a17" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M402.0 163.8 L422.0 163.8 L442.0 163.8 L462.0 164.1 L482.0 172.5 L502.0 187.9 L522.0 211.8 L542.0 235.4 L562.0 246.4 L582.0 265.3 L602.0 264.4 L622.0 259.4 L642.0 262.0" fill="none" stroke="#526276" stroke-width="2.3"/>
+<circle cx="582.0" cy="265.3" r="4.2" fill="#526276"/>
+<path d="M402.0 163.8 L422.0 163.8 L442.0 163.8 L462.0 164.6 L482.0 181.7 L502.0 192.1 L522.0 206.5 L542.0 222.8 L562.0 237.9 L582.0 251.1 L602.0 254.9 L622.0 257.8 L642.0 227.0" fill="none" stroke="#234f78" stroke-width="2.3"/>
+<circle cx="622.0" cy="257.8" r="4.2" fill="#234f78"/>
+<path d="M402.0 163.8 L422.0 163.8 L442.0 163.8 L462.0 164.2 L482.0 178.8 L502.0 180.7 L522.0 180.8 L542.0 187.8 L562.0 205.4 L582.0 238.3 L602.0 211.7 L622.0 259.1 L642.0 245.8" fill="none" stroke="#9a6a17" stroke-width="2.3"/>
+<circle cx="622.0" cy="259.1" r="4.2" fill="#9a6a17"/>
+<path d="M402.0 163.8 L422.0 163.8 L442.0 163.8 L462.0 164.1 L482.0 177.6 L502.0 186.4 L522.0 171.9 L542.0 185.1 L562.0 204.4 L582.0 233.0 L602.0 234.5 L622.0 253.4 L642.0 229.5" fill="none" stroke="#193653" stroke-width="2.3"/>
+<circle cx="622.0" cy="253.4" r="4.2" fill="#193653"/>
+<line x1="674" y1="64" x2="690" y2="64" stroke="#526276" stroke-width="2.5"/>
+<text x="695" y="68" font-family="Courier New,monospace" font-size="12" fill="#526276">64, L4</text>
+<line x1="674" y1="86" x2="690" y2="86" stroke="#234f78" stroke-width="2.5"/>
+<text x="695" y="90" font-family="Courier New,monospace" font-size="12" fill="#234f78">128, L8</text>
+<line x1="674" y1="108" x2="690" y2="108" stroke="#9a6a17" stroke-width="2.5"/>
+<text x="695" y="112" font-family="Courier New,monospace" font-size="12" fill="#9a6a17">256, L16</text>
+<line x1="674" y1="130" x2="690" y2="130" stroke="#193653" stroke-width="2.5"/>
+<text x="695" y="134" font-family="Courier New,monospace" font-size="12" fill="#193653">384, L24</text>
+<text x="674" y="172" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#9a6a17">opt: -4</text>
+</svg>

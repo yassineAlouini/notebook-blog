@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="title desc">
+<title id="title">Modular addition grokking with empirical SGLD Local Learning Coefficient and spectral rank</title>
+<desc id="desc">Left panel shows train and test accuracy on modular addition mod 59 across 1800 AdamW steps: train accuracy reaches 100 percent by step 120 while test accuracy groks from 45 percent to 99.7 percent. Right panel shows the SGLD Local Learning Coefficient peaking at 102.4 during memorization and collapsing 12x to 8.5 during generalization while effective spectral rank falls from 59.0 to 33.0.</desc>
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="196.0" y="34.0" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#193653" text-anchor="middle">A. Grokking on (a + b) mod 59</text>
+<line x1="62.0" y1="292.0" x2="330.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="296.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">0%</text>
+<line x1="62.0" y1="169.0" x2="330.0" y2="169.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="173.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">50%</text>
+<line x1="62.0" y1="46.0" x2="330.0" y2="46.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="54.0" y="50.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">100%</text>
+<line x1="62.0" y1="46.0" x2="62.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="62.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">0</text>
+<line x1="151.3" y1="46.0" x2="151.3" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="151.3" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">600</text>
+<line x1="240.7" y1="46.0" x2="240.7" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="240.7" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">1200</text>
+<line x1="330.0" y1="46.0" x2="330.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="330.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">1800</text>
+<path d="M62.0 46.0 V292.0 H330.0" fill="none" stroke="#193653" stroke-width="1.5"/>
+<text x="196.0" y="336.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle">AdamW step t</text>
+<text x="18.0" y="169.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle" transform="rotate(-90 18.0 169.0)">Accuracy</text>
+<rect x="79.9" y="46" width="89.3" height="246" fill="#f6efdf"/>
+<path d="M62.0 288.2 L70.9 126.9 L79.9 46.0 L88.8 46.0 L97.7 46.0 L106.7 46.0 L115.6 46.0 L124.5 46.0 L133.5 46.0 L142.4 46.0 L151.3 46.0 L160.3 46.0 L169.2 46.0 L178.1 46.0 L187.1 46.0 L196.0 46.0 L204.9 46.0 L213.9 46.0 L222.8 46.0 L231.7 46.0 L240.7 46.0 L249.6 46.0 L258.5 46.0 L267.5 46.0 L276.4 46.0 L285.3 46.0 L294.3 46.0 L303.2 46.0 L312.1 46.0 L321.1 46.0 L330.0 46.0" fill="none" stroke="#526276" stroke-width="2.5"/>
+<text x="322" y="256" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#526276" text-anchor="end">Train acc</text>
+<path d="M62.0 287.9 L70.9 246.1 L79.9 180.4 L88.8 178.7 L97.7 177.2 L106.7 170.9 L115.6 164.2 L124.5 154.3 L133.5 141.7 L142.4 124.6 L151.3 108.0 L160.3 93.9 L169.2 83.1 L178.1 71.8 L187.1 64.9 L196.0 60.0 L204.9 55.8 L213.9 52.9 L222.8 52.9 L231.7 51.3 L240.7 50.1 L249.6 49.1 L258.5 48.6 L267.5 48.3 L276.4 48.1 L285.3 48.1 L294.3 47.8 L303.2 47.3 L312.1 46.8 L321.1 46.5 L330.0 46.8" fill="none" stroke="#193653" stroke-width="2.5"/>
+<text x="322" y="276" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#193653" text-anchor="end">Test acc (grok)</text>
+<text x="535.0" y="34.0" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#193653" text-anchor="middle">B. SGLD LLC Collapse &amp; Rank Pruning</text>
+<line x1="406.0" y1="292.0" x2="664.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="398.0" y="296.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">0</text>
+<line x1="406.0" y1="169.0" x2="664.0" y2="169.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="398.0" y="173.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">55</text>
+<line x1="406.0" y1="46.0" x2="664.0" y2="46.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="398.0" y="50.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="end">110</text>
+<line x1="406.0" y1="46.0" x2="406.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="406.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">0</text>
+<line x1="492.0" y1="46.0" x2="492.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="492.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">600</text>
+<line x1="578.0" y1="46.0" x2="578.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="578.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">1200</text>
+<line x1="664.0" y1="46.0" x2="664.0" y2="292.0" stroke="#e3dfd3" stroke-width="1"/>
+<text x="664.0" y="310.0" font-family="Courier New,monospace" font-size="12" fill="#526276" text-anchor="middle">1800</text>
+<path d="M406.0 46.0 V292.0 H664.0" fill="none" stroke="#193653" stroke-width="1.5"/>
+<text x="535.0" y="336.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle">AdamW step t</text>
+<text x="362.0" y="169.0" font-family="Georgia,serif" font-size="13" fill="#193653" text-anchor="middle" transform="rotate(-90 362.0 169.0)">LLC &amp; Effective Rank</text>
+<path d="M406.0 241.5 L414.6 46.0 L423.2 63.0 L431.8 121.2 L440.4 166.6 L449.0 190.8 L457.6 200.6 L466.2 218.0 L474.8 232.5 L483.4 243.2 L492.0 248.6 L500.6 255.1 L509.2 258.4 L517.8 262.0 L526.4 261.2 L535.0 260.5 L543.6 264.4 L552.2 266.5 L560.8 270.2 L569.4 269.3 L578.0 269.3 L586.6 269.9 L595.2 271.0 L603.8 269.8 L612.4 266.8 L621.0 274.0 L629.6 272.4 L638.2 274.1 L646.8 271.0 L655.4 271.0 L664.0 273.1" fill="none" stroke="#193653" stroke-width="2.6"/>
+<path d="M406.0 160.0 L414.6 182.2 L423.2 184.9 L431.8 185.0 L440.4 185.3 L449.0 185.8 L457.6 186.8 L466.2 188.0 L474.8 189.4 L483.4 191.1 L492.0 193.0 L500.6 195.0 L509.2 197.0 L517.8 199.1 L526.4 201.1 L535.0 203.1 L543.6 204.9 L552.2 206.5 L560.8 208.0 L569.4 209.3 L578.0 210.5 L586.6 211.6 L595.2 212.5 L603.8 213.4 L612.4 214.2 L621.0 215.0 L629.6 215.7 L638.2 216.4 L646.8 217.1 L655.4 217.7 L664.0 218.3" fill="none" stroke="#9a6a17" stroke-width="2.2" stroke-dasharray="5 3"/>
+<circle cx="423.2" cy="63.0" r="4.2" fill="#8f3428"/>
+<text x="431.2" y="67.0" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#8f3428">Peak 102.4</text>
+<text x="672" y="222.3" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#9a6a17">Rank 33</text>
+<text x="672" y="277.1" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#193653">LLC 8.5</text>
+</svg>
