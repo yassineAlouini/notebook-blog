@@ -55,9 +55,9 @@ renderer as the other section icons.
 
 ### 🔬 Research
 *Deeper dives and paper write-ups.*
-- **[Deep Learning Theory After Roberts, Yaida & Hanin](posts/deep-learning-theory-2026.html)** — **WIP**;
-  six advances in feature learning, scaling and optimization, with equations,
-  primary sources and a reading guide through the 2026 literature.
+- **[Deep Learning Theory After Roberts, Yaida & Hanin](posts/deep-learning-theory-2026.html)** — **WIP**, updated **11 December 2026**;
+  eight advances in feature learning, scaling, compositional depth, optimization and singular geometry,
+  with equations, reproducible PyTorch experiments/plots, primary sources and a reading guide through the 2026 literature.
 
 ---
 
